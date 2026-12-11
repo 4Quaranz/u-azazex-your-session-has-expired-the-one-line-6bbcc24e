@@ -65,6 +65,10 @@ def problems(text):
         found.append("session-expired notice must appear exactly once")
     if "Please log in again" not in text:
         found.append("log-in-again call missing")
+    if "  " in text or text != text.strip():
+        found.append("entry has double spaces or leading/trailing space")
+    if not text.endswith("from scratch."):
+        found.append("punchline must land on the final words")
     return found
 
 
@@ -79,6 +83,11 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(LINE + "\n")
+    with open(path, encoding="utf-8") as handle:
+        written = handle.read().rstrip("\n")
+    if written != LINE:
+        print("invalid entry: written file does not match the line", file=sys.stderr)
+        return 1
     print(LINE)
     print("wrote %s (%d characters)" % (path, len(LINE)))
     return 0
